@@ -1,0 +1,31 @@
+services:
+  - type: keyvalue
+    name: tomato-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+  - type: web
+    name: tomato-live
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: tomato-redis
+          property: connectionString
+      - key: DATABASE_URL
+        sync: false
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
