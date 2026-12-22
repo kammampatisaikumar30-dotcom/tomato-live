@@ -1,0 +1,8 @@
+.env*
+!.env.example
+node_modules/
+dist/
+.local/
+*.log
+
+src/generated/

@@ -1,0 +1,131 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  customer
+  restaurant
+  rider
+  admin
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  READY
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+model Actor {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String?  @unique
+  passwordHash String?  @map("password_hash")
+  role         Role
+  capacity     Int      @default(1)
+  lat          Float?
+  lng          Float?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  customerOrders   Order[] @relation("CustomerOrders")
+  restaurantOrders Order[] @relation("RestaurantOrders")
+  riderOrders      Order[] @relation("RiderOrders")
+  offers           Offer[]
+
+  @@index([role])
+  @@map("actors")
+}
+
+model Order {
+  id             String      @id @default(uuid()) @db.Uuid
+  customerId     String      @map("customer_id") @db.Uuid
+  restaurantId   String      @map("restaurant_id") @db.Uuid
+  riderId        String?     @map("rider_id") @db.Uuid
+  status         OrderStatus @default(PLACED)
+  total          Int
+  items          Json
+  deliveryLat    Float       @map("delivery_lat")
+  deliveryLng    Float       @map("delivery_lng")
+  paid           Boolean     @default(false)
+  idempotencyKey String      @map("idempotency_key")
+  requestHash    String      @map("request_hash")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  customer   Actor  @relation("CustomerOrders", fields: [customerId], references: [id])
+  restaurant Actor  @relation("RestaurantOrders", fields: [restaurantId], references: [id])
+  rider      Actor? @relation("RiderOrders", fields: [riderId], references: [id])
+
+  offers   Offer[]
+  events   OrderEvent[]
+  payments PaymentEvent[]
+
+  // Concurrent retries must resolve to one order per customer and key.
+  @@unique([customerId, idempotencyKey])
+  // Dispatch and capacity checks use these indexes.
+  @@index([status, riderId])
+  @@index([riderId, status])
+  @@index([restaurantId, status])
+  @@index([customerId, createdAt])
+  @@map("orders")
+}
+
+model Offer {
+  id        String      @id @default(uuid()) @db.Uuid
+  orderId   String      @map("order_id") @db.Uuid
+  riderId   String      @map("rider_id") @db.Uuid
+  status    OfferStatus @default(PENDING)
+  expiresAt DateTime    @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+  rider Actor @relation(fields: [riderId], references: [id])
+
+  @@index([riderId, status])
+  @@index([orderId, status])
+  @@index([status, expiresAt])
+  @@map("offers")
+}
+
+model OrderEvent {
+  id        Int      @id @default(autoincrement())
+  orderId   String   @map("order_id") @db.Uuid
+  eventType String   @map("event_type")
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId, createdAt])
+  @@map("order_events")
+}
+
+model PaymentEvent {
+  // The provider event ID prevents webhook replay from applying twice.
+  id        String   @id
+  orderId   String   @map("order_id") @db.Uuid
+  amount    Int
+  eventType String   @map("event_type")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("payment_events")
+}
