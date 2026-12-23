@@ -72,3 +72,6 @@ Verified on Render on 23 December 2026: M1-M7, signed payments, customer isolati
 
 - 22 Dec 2026. OpenAI Codex assisted with interpreting the supplied screenshots, setup, schema, authentication, validation, tests and deployment debugging. The developer configured GitHub, Neon and Render.
 - 23 Dec 2026. Codex assisted with implementation, tests, simulation, live checks, documentation and interview preparation. Groq is the runtime tool selector, with local fallback. Review the source and rehearse the walkthrough before submission.
+## Rate limits
+
+Redis counts requests in 60-second windows. Login allows ten per normalized email. Support allows twenty per customer, including requests for inaccessible orders. The next request returns 429 RATE_LIMITED. Order, rider and simulation endpoints have no such limit. An account-level limit alone cannot stop distributed attempts across many accounts.

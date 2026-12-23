@@ -38,7 +38,7 @@ export async function build(hooks = env.ENABLE_EVAL_HOOKS) {
       info: {
         title: "Tomato Live API",
         description: "Order dispatch and live tracking backend",
-        version: "1.0.0",
+        version: "1.1.0",
       },
       components: {
         securitySchemes: {

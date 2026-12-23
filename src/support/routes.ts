@@ -1,3 +1,4 @@
+import { limit } from "../shared/limit.js";
 import { z } from "zod";
 import type { App } from "../app.js";
 import type { Order } from "../generated/prisma/client.js";
@@ -109,6 +110,7 @@ export function support(app: App) {
     },
     async (req) => {
       const { sub } = await auth(req, "customer");
+      await limit("support", sub);
       const { order_id: id, question } = req.body;
       const where = { id, customerId: sub };
       if (!(await db.order.count({ where }))) fail(404, "NOT_FOUND");

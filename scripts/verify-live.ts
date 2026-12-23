@@ -47,6 +47,7 @@ for (const file of [
   "check-timeouts",
   "check-stream",
   "check-support",
+  "check-limits",
   "simulate",
 ]) {
   await check(file, async () => {
