@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID, createHmac } from "node:crypto";
-import { build } from "../src/app.js";
-import { db } from "../src/shared/db.js";
-import { env } from "../src/shared/env.js";
+import "dotenv/config";
 const base = process.env.BASE_URL;
-const app = base ? null : await build(true);
+const app = base ? null : await (await import("../src/app.js")).build(true);
+const db = base ? null : (await import("../src/shared/db.js")).db;
 async function api(
   path: string,
   body?: unknown,
@@ -75,7 +74,7 @@ try {
   function pay(
     expected = 200,
     age = 0,
-    secret = env.PAYMENT_WEBHOOK_SECRET,
+    secret = process.env.PAYMENT_WEBHOOK_SECRET!,
     amount = 300,
   ) {
     const raw = JSON.stringify(
@@ -109,7 +108,7 @@ try {
   await change("CANCELLED");
   await change("READY", 409);
   assert.equal((await api(path, undefined, c.token)).status, "CANCELLED");
-  if (app)
+  if (db)
     assert.deepEqual(
       (
         await db.orderEvent.findMany({
@@ -122,5 +121,5 @@ try {
   console.log("PASS paid transitions and cancellation");
 } finally {
   await app?.close();
-  await db.$disconnect();
+  await db?.$disconnect();
 }

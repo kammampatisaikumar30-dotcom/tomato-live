@@ -34,7 +34,7 @@ let doubles = 0,
   finished = false;
 async function move() {
   const angle = round++ * 0.05;
-  await pool(riders, 10, async (a, i) => {
+  await pool(riders, 20, async (a, i) => {
     const radius = 0.001 + i * 0.00008;
     await ping(a, {
       lat: near.lat + Math.sin(angle + i) * radius,
@@ -48,7 +48,7 @@ let readyMs = 0;
 async function create() {
   await pool(
     Array.from({ length: count }, (_, i) => i),
-    10,
+    12,
     async (i) => {
       const r = restaurants[i % restaurants.length];
       const id = await place(c, r, near);
@@ -99,7 +99,8 @@ async function ride() {
 }
 async function movement() {
   while (!finished) {
-    await wait(5000);
+    // Target five seconds between round starts, including request latency.
+    await wait(Math.max(0, start + round * 5000 - Date.now()));
     if (!finished) await move();
   }
 }
