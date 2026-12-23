@@ -1,3 +1,5 @@
+import { orders } from "./orders/routes.js";
+import { payments } from "./payments/routes.js";
 import Fastify from "fastify";
 import jwt from "@fastify/jwt";
 import swagger from "@fastify/swagger";
@@ -67,8 +69,7 @@ export async function build(hooks = env.ENABLE_EVAL_HOOKS) {
       code?: string;
     };
 
-    const status =
-      err.code === "P2002" ? 409 : err.statusCode ?? 500;
+    const status = err.code === "P2002" ? 409 : (err.statusCode ?? 500);
 
     // Database errors and stack traces may expose internal information.
     const code =
@@ -76,7 +77,7 @@ export async function build(hooks = env.ENABLE_EVAL_HOOKS) {
         ? "INTERNAL_ERROR"
         : err.code === "P2002"
           ? "CONFLICT"
-          : err.code ?? "INVALID_REQUEST";
+          : (err.code ?? "INVALID_REQUEST");
 
     return reply.code(status).send({
       error: {
@@ -87,31 +88,34 @@ export async function build(hooks = env.ENABLE_EVAL_HOOKS) {
     });
   });
 
-  app.get("/health", {
-    schema: {
-      tags: ["System"],
-      summary: "Check PostgreSQL and Redis connectivity",
+  app.get(
+    "/health",
+    {
+      schema: {
+        tags: ["System"],
+        summary: "Check PostgreSQL and Redis connectivity",
+      },
     },
-  }, async (_request, reply) => {
-    try {
-      await Promise.all([
-        db.$queryRaw`SELECT 1`,
-        redis.ping(),
-      ]);
+    async (_request, reply) => {
+      try {
+        await Promise.all([db.$queryRaw`SELECT 1`, redis.ping()]);
 
-      return { ok: true };
-    } catch {
-      return reply.code(503).send({
-        error: {
-          code: "SERVICE_UNAVAILABLE",
-          message: "A required service is unavailable",
-          details: null,
-        },
-      });
-    }
-  });
+        return { ok: true };
+      } catch {
+        return reply.code(503).send({
+          error: {
+            code: "SERVICE_UNAVAILABLE",
+            message: "A required service is unavailable",
+            details: null,
+          },
+        });
+      }
+    },
+  );
 
   accounts(app, hooks);
+  orders(app);
+  payments(app);
 
   return app;
 }
