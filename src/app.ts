@@ -1,3 +1,4 @@
+import { riders } from "./riders/routes.js";
 import { orders } from "./orders/routes.js";
 import { payments } from "./payments/routes.js";
 import Fastify from "fastify";
@@ -115,6 +116,7 @@ export async function build(hooks = env.ENABLE_EVAL_HOOKS) {
 
   accounts(app, hooks);
   orders(app);
+  riders(app);
   payments(app);
 
   return app;
