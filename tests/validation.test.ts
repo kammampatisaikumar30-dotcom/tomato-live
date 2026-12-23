@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  locationSchema,
-  actorRequestSchema,
-} from "../src/shared/schemas.js";
+import { locationSchema, actorRequestSchema } from "../src/shared/schemas.js";
 
 describe("Rider location validation", () => {
   it("accepts valid coordinates", () => {
@@ -10,7 +7,7 @@ describe("Rider location validation", () => {
       locationSchema.safeParse({
         lat: 17.385,
         lng: 78.4867,
-      }).success
+      }).success,
     ).toBe(true);
   });
 
@@ -19,7 +16,7 @@ describe("Rider location validation", () => {
       locationSchema.safeParse({
         lat: 95,
         lng: 78,
-      }).success
+      }).success,
     ).toBe(false);
   });
 
@@ -28,14 +25,12 @@ describe("Rider location validation", () => {
       locationSchema.safeParse({
         lat: 17,
         lng: 181,
-      }).success
+      }).success,
     ).toBe(false);
   });
 
   it("rejects missing coordinates", () => {
-    expect(
-      locationSchema.safeParse({ lat: 17 }).success
-    ).toBe(false);
+    expect(locationSchema.safeParse({ lat: 17 }).success).toBe(false);
   });
 });
 
@@ -52,8 +47,7 @@ describe("Evaluation actor contract", () => {
   };
 
   it("accepts the assessment simulator workload", () => {
-    expect(actorRequestSchema.safeParse(request).success)
-      .toBe(true);
+    expect(actorRequestSchema.safeParse(request).success).toBe(true);
   });
 
   it("rejects negative rider counts", () => {
@@ -61,7 +55,7 @@ describe("Evaluation actor contract", () => {
       actorRequestSchema.safeParse({
         ...request,
         riders: -1,
-      }).success
+      }).success,
     ).toBe(false);
   });
 
@@ -70,7 +64,7 @@ describe("Evaluation actor contract", () => {
       actorRequestSchema.safeParse({
         ...request,
         rider_capacity: 0,
-      }).success
+      }).success,
     ).toBe(false);
   });
 
@@ -79,7 +73,7 @@ describe("Evaluation actor contract", () => {
       actorRequestSchema.safeParse({
         ...request,
         admins: 1,
-      }).success
+      }).success,
     ).toBe(false);
   });
 });

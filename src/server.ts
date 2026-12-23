@@ -1,3 +1,4 @@
+import { startDispatch } from "./dispatch/queue.js";
 import { sweep } from "./riders/routes.js";
 import { build } from "./app.js";
 import { env } from "./shared/env.js";
@@ -5,6 +6,7 @@ import { db } from "./shared/db.js";
 import { redis } from "./shared/redis.js";
 
 const app = await build();
+app.addHook("onClose", startDispatch());
 const cleaner = setInterval(
   () => sweep().catch(() => console.error("Location sweep failed")),
   10000,

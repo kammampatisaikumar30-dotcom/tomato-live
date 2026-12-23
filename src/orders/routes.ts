@@ -1,3 +1,4 @@
+import { enqueue } from "../dispatch/queue.js";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { App } from "../app.js";
@@ -183,6 +184,7 @@ export function orders(app: App) {
         });
         return updated;
       });
+      if (result.status === "READY") await enqueue(result.id);
       return view(result);
     },
   );

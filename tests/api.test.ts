@@ -56,8 +56,11 @@ describe("Tomato Live API", () => {
       });
 
       expect(response.statusCode).toBe(400);
-      expect(Object.keys(response.json().error).sort())
-        .toEqual(["code", "details", "message"]);
+      expect(Object.keys(response.json().error).sort()).toEqual([
+        "code",
+        "details",
+        "message",
+      ]);
     } finally {
       await app.close();
     }
