@@ -95,6 +95,29 @@ it.runIf(process.env.RUN_RACES === "1")(
           where: { orderId: w, riderId: s, status: "PENDING" },
         }),
       ).toBe(1);
+      // Race a stale offer against its successor. Only the second rider may win.
+      const history = await db.offer.findMany({
+        where: { orderId: w },
+        orderBy: { createdAt: "asc" },
+      });
+      expect(history).toHaveLength(2);
+      const outcomes = await Promise.allSettled([
+        accept(r, history[0].id),
+        accept(s, history[1].id),
+      ]);
+      expect(outcomes[0]).toMatchObject({
+        status: "rejected",
+        reason: { code: "OFFER_EXPIRED" },
+      });
+      expect(outcomes[1]).toMatchObject({
+        status: "fulfilled",
+        value: { riderId: s },
+      });
+      expect(
+        await db.orderEvent.count({
+          where: { orderId: w, eventType: "RIDER_ASSIGNED" },
+        }),
+      ).toBe(1);
     } finally {
       await stop?.();
       await db.offer.deleteMany({ where });

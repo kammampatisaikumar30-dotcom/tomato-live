@@ -64,7 +64,7 @@ The simulator defaults to 200 orders and 100 riders. ORDERS=300 selects the stre
 
 ## Deployment and feature status
 
-Render Blueprint uses main, Docker, Singapore, free Key Value with noeviction and a generated JWT secret. Supply the raw Neon PostgreSQL URL, PAYMENT_WEBHOOK_SECRET and GROQ_API_KEY in Render. The Docker entrypoint applies migrations before starting. Root / is unused. Keep the service and database available through 31 January 2027. Free hosting does not guarantee continuous uptime.
+Render Blueprint uses main, Docker, Singapore, free Key Value with noeviction and a generated JWT secret. Supply the raw Neon PostgreSQL URL, PAYMENT_WEBHOOK_SECRET and GROQ_API_KEY in Render. The Docker entrypoint applies migrations before starting. The root redirects to /docs/. Keep the service and database available through 31 January 2027. Free hosting does not guarantee continuous uptime.
 
 Verified on Render on 23 December 2026: M1-M7, signed payments, customer isolation, nearest offer and timeout, silent rider exclusion, SSE delivery and Groq tool selection. First stress run reached 300 READY in 93.116 seconds with 100 riders. All 300 delivered, zero observed duplicate assignments or capacity violations. Local checks also covered 200 orders and dispatch races. No frontend, batching or surge pricing. See ARCHITECTURE.md for limitations.
 
@@ -72,6 +72,9 @@ Verified on Render on 23 December 2026: M1-M7, signed payments, customer isolati
 
 - 22 Dec 2026. OpenAI Codex assisted with interpreting the supplied screenshots, setup, schema, authentication, validation, tests and deployment debugging. The developer configured GitHub, Neon and Render.
 - 23 Dec 2026. Codex assisted with implementation, tests, simulation, live checks, documentation and interview preparation. Groq is the runtime tool selector, with local fallback. Review the source and rehearse the walkthrough before submission.
+
+The full live verifier on v1.1.0 repeated the burst with 300 READY in 100.122 seconds. All 300 delivered and verified with zero observed violations. Both rate-limit checks passed. These are measured runs, not uptime or future latency guarantees.
+
 ## Rate limits
 
 Redis counts requests in 60-second windows. Login allows ten per normalized email. Support allows twenty per customer, including requests for inaccessible orders. The next request returns 429 RATE_LIMITED. Order, rider and simulation endpoints have no such limit. An account-level limit alone cannot stop distributed attempts across many accounts.

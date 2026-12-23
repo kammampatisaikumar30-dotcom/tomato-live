@@ -101,3 +101,14 @@ describe("Tomato Live API", () => {
     }
   });
 });
+
+it("opens API documentation from the submitted base URL", async () => {
+  const app = await build(false);
+  try {
+    const response = await app.inject("/");
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe("/docs/");
+  } finally {
+    await app.close();
+  }
+});

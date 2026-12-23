@@ -38,7 +38,7 @@ export async function build(hooks = env.ENABLE_EVAL_HOOKS) {
       info: {
         title: "Tomato Live API",
         description: "Order dispatch and live tracking backend",
-        version: "1.1.0",
+        version: "1.1.1",
       },
       components: {
         securitySchemes: {
@@ -117,6 +117,9 @@ export async function build(hooks = env.ENABLE_EVAL_HOOKS) {
     },
   );
 
+  app.get("/", { schema: { hide: true } }, async (_, reply) =>
+    reply.redirect("/docs/"),
+  );
   accounts(app, hooks);
   orders(app);
   support(app);
