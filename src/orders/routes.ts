@@ -1,3 +1,4 @@
+import { changed } from "../tracking/routes.js";
 import { enqueue } from "../dispatch/queue.js";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -185,6 +186,7 @@ export function orders(app: App) {
         return updated;
       });
       if (result.status === "READY") await enqueue(result.id);
+      await changed(result.id);
       return view(result);
     },
   );

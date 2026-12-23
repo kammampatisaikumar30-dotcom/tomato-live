@@ -1,3 +1,4 @@
+import { changed } from "../tracking/routes.js";
 import type { App } from "../app.js";
 import { z } from "zod";
 import { auth, fail } from "../auth/routes.js";
@@ -28,7 +29,9 @@ export function offers(app: App) {
     async (req) => {
       const { sub } = await auth(req, "rider");
       if (sub !== req.params.id) fail(403, "FORBIDDEN");
-      return view(await accept(sub, req.params.offerId));
+      const order = await accept(sub, req.params.offerId);
+      await changed(order.id);
+      return view(order);
     },
   );
 }

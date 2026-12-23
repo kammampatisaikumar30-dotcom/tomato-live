@@ -1,3 +1,4 @@
+import { tracking } from "./tracking/routes.js";
 import { offers } from "./dispatch/routes.js";
 import { riders } from "./riders/routes.js";
 import { orders } from "./orders/routes.js";
@@ -117,6 +118,7 @@ export async function build(hooks = env.ENABLE_EVAL_HOOKS) {
 
   accounts(app, hooks);
   orders(app);
+  tracking(app);
   offers(app);
   riders(app);
   payments(app);
